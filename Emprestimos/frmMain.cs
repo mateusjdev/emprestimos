@@ -19,13 +19,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Emprestimos.Storage;
+using Emprestimos.Views;
 using MySql.Data.MySqlClient;
 
 namespace Emprestimos
 {
     public partial class frmMain : Form
     {
-        private string version = " v1.17.11";
         public static frmMain Instance;
 
         // Items selected from listboxes
@@ -57,8 +57,7 @@ namespace Emprestimos
             Instance = this;
 
             // Set Version and Developer
-            Text += version;
-            lblDeveloper.Text = "Desenvolvido por Evandro Abu Kamel \nevandro.ak@pucminas.br";
+            Text += $" {AppInfo.Version}";
             lblBarcode.Text = "<- Clique aqui para usar o leitor de código de barras!";
 
             // Creates and starts the worker for refresh the itemdBox
@@ -630,12 +629,6 @@ namespace Emprestimos
             Environment.Exit(0);
         }
 
-        private void lblDeveloper_DoubleClick(object sender, EventArgs e)
-        {
-
-        }
-
-
         /* Detects if hit ENTER and clear the input */
         private void txtBarcode_KeyDown(object sender, KeyEventArgs e)
         {
@@ -779,6 +772,12 @@ namespace Emprestimos
             {
                 btnPesquisar_Click(this, new EventArgs());
             }
+        }
+
+        private void BtnAbout_Click(object sender, EventArgs e)
+        {
+            AboutView aboutView = new AboutView();
+            aboutView.Show();
         }
     }
 }

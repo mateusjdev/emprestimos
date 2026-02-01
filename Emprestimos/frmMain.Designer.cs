@@ -37,7 +37,6 @@
             btnDelFree = new System.Windows.Forms.Button();
             emprestimoBox = new System.Windows.Forms.ListBox();
             freeLabel = new System.Windows.Forms.Label();
-            lblDeveloper = new System.Windows.Forms.Label();
             btnFormHistory = new System.Windows.Forms.Button();
             txtBarcode = new System.Windows.Forms.TextBox();
             lblBarcode = new System.Windows.Forms.Label();
@@ -47,6 +46,7 @@
             gpbPesqUsuario = new System.Windows.Forms.GroupBox();
             btnPesquisar = new System.Windows.Forms.Button();
             txtPesqUsuario = new System.Windows.Forms.TextBox();
+            btnAbout = new System.Windows.Forms.Button();
             gpbPesqUsuario.SuspendLayout();
             SuspendLayout();
             // 
@@ -160,20 +160,6 @@
             freeLabel.Size = new System.Drawing.Size(140, 18);
             freeLabel.TabIndex = 11;
             freeLabel.Text = "Itens Emprestados";
-            // 
-            // lblDeveloper
-            // 
-            lblDeveloper.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
-            lblDeveloper.AutoSize = true;
-            lblDeveloper.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
-            lblDeveloper.ForeColor = System.Drawing.Color.FromArgb(0, 0, 64);
-            lblDeveloper.Location = new System.Drawing.Point(1107, 758);
-            lblDeveloper.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            lblDeveloper.Name = "lblDeveloper";
-            lblDeveloper.Size = new System.Drawing.Size(77, 15);
-            lblDeveloper.TabIndex = 22;
-            lblDeveloper.Text = "lblDeveloper";
-            lblDeveloper.DoubleClick += lblDeveloper_DoubleClick;
             // 
             // btnFormHistory
             // 
@@ -294,11 +280,22 @@
             txtPesqUsuario.TabIndex = 0;
             txtPesqUsuario.KeyDown += txtPesqUsuario_KeyDown;
             // 
+            // btnAbout
+            // 
+            btnAbout.Location = new System.Drawing.Point(1292, 798);
+            btnAbout.Name = "btnAbout";
+            btnAbout.Size = new System.Drawing.Size(75, 23);
+            btnAbout.TabIndex = 29;
+            btnAbout.Text = "Sobre";
+            btnAbout.UseVisualStyleBackColor = true;
+            btnAbout.Click += BtnAbout_Click;
+            // 
             // frmMain
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1381, 833);
+            Controls.Add(btnAbout);
             Controls.Add(gpbPesqUsuario);
             Controls.Add(btnEmprestarObs);
             Controls.Add(label1);
@@ -306,7 +303,6 @@
             Controls.Add(lblBarcode);
             Controls.Add(txtBarcode);
             Controls.Add(btnFormHistory);
-            Controls.Add(lblDeveloper);
             Controls.Add(itemBox);
             Controls.Add(loggedLabel);
             Controls.Add(btnAddFree);
@@ -349,6 +345,7 @@
 		private System.Windows.Forms.GroupBox gpbPesqUsuario;
 		private System.Windows.Forms.Button btnPesquisar;
 		private System.Windows.Forms.TextBox txtPesqUsuario;
-	}
+        private System.Windows.Forms.Button btnAbout;
+    }
 }
 
