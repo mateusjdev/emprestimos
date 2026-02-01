@@ -9,7 +9,6 @@ namespace Emprestimos
 	public partial class frmTiposItem : Form
 	{
 		// MySQL connection attributes
-		public static MySqlConnection dbConn;
 		public static MySqlDataAdapter dbAdapter;
 		public DataSet dbDataSet;
 		private MySqlDataAdapter dataAdapter;
@@ -21,8 +20,6 @@ namespace Emprestimos
 
 			// Defines dataset
 			dbDataSet = new DataSet();
-			// Defines connection string
-			dbConn = Database.NewConnection();
 		}
 
 		// Inicializa o form carregando o DataGrid
@@ -44,7 +41,7 @@ namespace Emprestimos
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = Database.NewConnection())
+			using (var dbConn = Database.NewConnection())
 			{
 				// Stored procedure for insert
 				MySqlCommand mysqlInsert = new MySqlCommand("INSERT INTO tipo_item(id, descricao) VALUES(TRIM(@id), TRIM(@descricao))", dbConn);
@@ -64,14 +61,13 @@ namespace Emprestimos
 
 				dataAdapter.Update((DataTable)bSource.DataSource);
 			}
-			dbConn.Close();
 		}
 
 		// Obtem os dados da tabela e coloca no DataGrid
 		private void GetData()
 		{
 			// Open MySQL connection
-			using (dbConn = Database.NewConnection())
+			using (var dbConn = Database.NewConnection())
 			{
 				string sqlGetTiposItem = "SELECT `id`, `descricao` FROM `tipo_item` ORDER BY `descricao` ASC;";
 				using (MySqlCommand dbComGetTipoItem = new MySqlCommand(sqlGetTiposItem, dbConn))
@@ -87,7 +83,6 @@ namespace Emprestimos
 						DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader);
 				}
 			}
-			dbConn.Close();
 		}
 
 		private void dgvTiposItem_CellContentClick(object sender, DataGridViewCellEventArgs e)

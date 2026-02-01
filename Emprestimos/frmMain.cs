@@ -142,10 +142,6 @@ namespace Emprestimos
 						{
 							list.Add(itemsList.GetString("item"));
 						}
-
-						itemsList.Close();
-						itemsList.Dispose();
-						tempConn.Close();
 					}
 				}
 				catch (Exception ex)
@@ -182,9 +178,6 @@ namespace Emprestimos
 						{
 							list.Add(emprestimosList.GetString("emprestimo"));
 						}
-
-						emprestimosList.Close();
-						tempConn.Close();
 					}
 				}
 				catch (Exception ex)
@@ -425,7 +418,6 @@ namespace Emprestimos
 					{
 						MessageBox.Show("emprestimo: Houve algum erro no processo do empréstimo.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
 					}
-					tempConn.Close();
 				}
 			}
 			Cursor.Current = Cursors.Default;
@@ -524,7 +516,6 @@ namespace Emprestimos
 					{
 						MessageBox.Show("emprestimo: Houve algum erro no processo da devolução.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
 					}
-					tempConn.Close();
 				}
 			}
 			Cursor.Current = Cursors.Default;

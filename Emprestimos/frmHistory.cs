@@ -143,7 +143,6 @@ namespace Emprestimos
 					bSource.DataSource = table;
                     datagridHist.DataSource = table;
 				}
-				tempConn.Close();
 			}
 
 			// Set cursor as default arrow

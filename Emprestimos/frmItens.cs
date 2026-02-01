@@ -9,7 +9,6 @@ namespace Emprestimos
 	public partial class frmItens : Form
 	{
 		// MySQL connection attributes
-		public static MySqlConnection dbConn;
 		public static MySqlDataAdapter dbAdapter;
 		public DataSet dbDataSet;
 		private MySqlDataAdapter dataAdapter;
@@ -21,15 +20,13 @@ namespace Emprestimos
 
 			// Defines dataset
 			dbDataSet = new DataSet();
-			// Defines connection string
-			dbConn = Database.NewConnection();
 		}
 
 		// Inicializa o form carregando o DataGrid
 		private void frmItens_Load(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = Database.NewConnection())
+			using (var dbConn = Database.NewConnection())
 			{
 				// Adiciona a coluna de combobox para o campo tipo_item_id
 				string sqlGetTiposItem = "SELECT `id`, `descricao` FROM `tipo_item` ORDER BY `descricao` ASC;";
@@ -53,8 +50,6 @@ namespace Emprestimos
 
 			// Reload the data from the database
 			dgvItens.DataSource = bSource;
-	
-			dbConn.Close();
 
 			GetData();
 		}
@@ -63,7 +58,7 @@ namespace Emprestimos
 		private void GetData()
 		{
 			// Open MySQL connection
-			using (dbConn = Database.NewConnection())
+			using (var dbConn = Database.NewConnection())
 			{
 				string sqlGetItens = "SELECT `id`, `descricao`, `tipo_item_id` FROM `item` ORDER BY `descricao` ASC;";
 				using (MySqlCommand dbComGetTipoItem = new MySqlCommand(sqlGetItens, dbConn))
@@ -80,7 +75,6 @@ namespace Emprestimos
 						DataGridViewAutoSizeColumnsMode.AllCells);
 				}
 			}
-			dbConn.Close();
 		}
 
 		// Recarrega o DataGrid
@@ -94,7 +88,7 @@ namespace Emprestimos
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = Database.NewConnection())
+			using (var dbConn = Database.NewConnection())
 			{
 				try
 				{
@@ -129,7 +123,6 @@ namespace Emprestimos
 					MessageBox.Show("Exceção ao executar gravação. \n" + ex.Message);
 				}
 			}
-			dbConn.Close();
 		}
 	}
 }
