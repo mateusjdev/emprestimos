@@ -30,18 +30,13 @@ namespace Emprestimos
         public static frmMain Instance;
 
         // Items selected from listboxes
-        private object[] selectedItems;
-        private object[] selectedEmprestimos;
+        private string[] selectedItems;
+        private string[] selectedEmprestimos;
 
-        // MRE
-        private readonly ManualResetEvent pauseItemsEvent = new ManualResetEvent(true);
-        private readonly ManualResetEvent pauseEmprestimosEvent = new ManualResetEvent(true);
-        private bool realoadItems = false;
-        private bool realoadEmprestimos = false;
-
-        // Workers
-        BackgroundWorker workerItemList = new BackgroundWorker();
-        BackgroundWorker workerEmprestimos = new BackgroundWorker();
+        // MRE - Workers
+        private readonly ManualResetEvent dataFetchEvent = new ManualResetEvent(true);
+        BackgroundWorker workerDataFetch = new BackgroundWorker();
+        private bool fetchData = false;
 
         // Callbacks
         public delegate void ItemBoxCallback(ListBox lb);
@@ -60,24 +55,14 @@ namespace Emprestimos
             // Set Version and Developer
             Text += $" {AppInfo.Version}";
 
-            // Creates and starts the worker for refresh the itemdBox
-            try
-            {
-                workerItemList.DoWork += new DoWorkEventHandler(workerItemList_DoWork);
-                workerItemList.RunWorkerAsync();
-                selectedItems = new object[itemBox.SelectedItems.Count];
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
+            selectedEmprestimos = [];
+            selectedItems = [];
 
-            // Creates and starts the worker for refresh the emprestimoBox
+            // Creates and starts the worker for refresh the itemdBox and emprestimoBox
             try
             {
-                workerEmprestimos.DoWork += new DoWorkEventHandler(workerEmprestimos_DoWork);
-                workerEmprestimos.RunWorkerAsync();
-                selectedEmprestimos = new object[emprestimoBox.SelectedItems.Count];
+                workerDataFetch.DoWork += new DoWorkEventHandler(WorkerDataFetch);
+                workerDataFetch.RunWorkerAsync();
             }
             catch (Exception ex)
             {
@@ -103,95 +88,30 @@ namespace Emprestimos
             fornHistInstance.Show();
         }
 
-        /* Get the free items from database and load them in a arraylist */
-        async private Task<ArrayList> getItems()
-        {
-            // Creates the auxiliars objects
-            ArrayList list = new ArrayList();
-
-            // Open MySQL connection
-            using (MySqlConnection tempConn = Database.NewConnection())
-            {
-                try
-                {
-                    tempConn.Open();
-
-                    string sqlGetItemComm = "SELECT DISTINCT " +
-                        "T1.tipo_item_id, T1.id, " +
-                        "CONCAT(T1.id, ' | ', T1.descricao) AS item " +
-                        "FROM `item` T1 " +
-                        "LEFT OUTER JOIN `emprestimo` T2 ON T1.id = T2.item_id " +
-                        "WHERE T1.id NOT IN (" +
-                            "SELECT T3.item_id FROM `emprestimo` T3 " +
-                            "WHERE T3.devolucao IS NULL AND T3.item_id = T1.id" +
-                        ") " +
-                        "OR T2.item_id IS NULL " +
-                        "ORDER BY T1.tipo_item_id ASC, T1.id ASC;";
-
-                    using (MySqlCommand getItemComm = new MySqlCommand(sqlGetItemComm, tempConn))
-                    using (var itemsList = await getItemComm.ExecuteReaderAsync())
-                    {
-                        // Reads each row from DataReader
-                        while (itemsList.Read())
-                        {
-                            list.Add(itemsList.GetString("item"));
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("emprestimo: Connection could not be established.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            return list;
-        }
-
-        /* Get the emprestimos from database and load them in a arraylist */
-        async private Task<ArrayList> getEmprestimos()
-        {
-            // Creates the auxiliars objects
-            ArrayList list = new ArrayList();
-
-            // Open MySQL connection
-            using (MySqlConnection tempConn = Database.NewConnection())
-            {
-                try
-                {
-                    tempConn.Open();
-
-                    string sqlGetEmprestimoComm = "SELECT CONCAT(T2.id, ' | ', T2.descricao, ' | ', T1.usuario, ' | ', IFNULL(T1.observacao, '')) AS emprestimo FROM `emprestimo` T1 " +
-                            " INNER JOIN `item` T2 ON T1.item_id = T2.id " +
-                            " WHERE T1.devolucao IS NULL " +
-                            " ORDER BY T1.item_id ASC;";
-
-                    using (MySqlCommand getEmprestimoComm = new MySqlCommand(sqlGetEmprestimoComm, tempConn))
-                    using (var emprestimosList = await getEmprestimoComm.ExecuteReaderAsync())
-                    {
-                        // Reads each row from DataReader
-                        while (emprestimosList.Read())
-                        {
-                            list.Add(emprestimosList.GetString("emprestimo"));
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("emprestimo: Connection could not be established.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            return list;
-        }
-
         /* Load the users logged from arraylist to a listbox and make it reload */
         public async void itemBoxLoad(ListBox lb)
         {
-            ArrayList itemList = await getItems();
+            ArrayList itemList = null;
+            try
+            {
+                itemList = await ItemsRepository.FindAll();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Não foi possível realizar a conexão com a base de dados.\n\n{ex.Message}",
+                    "Erro na conexão.",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                    );
+                return;
+            }
 
             Application.DoEvents();
             if (lb.InvokeRequired)
             {
-                ItemBoxCallback fbc = new ItemBoxCallback(itemBoxLoad);
-                Invoke(fbc, new object[] { lb });
+                ItemBoxCallback fbc = new(itemBoxLoad);
+                Invoke(fbc, lb);
             }
             else
             {
@@ -204,7 +124,6 @@ namespace Emprestimos
                 }
 
                 lb.Refresh();
-                //lb.Update();
                 Application.DoEvents();
 
                 foreach (string item in selectedItems)
@@ -220,13 +139,27 @@ namespace Emprestimos
         /* Load the users logged from arraylist to a listbox and make it reload */
         public async void emprestimoBoxLoad(ListBox lb)
         {
-            ArrayList emprestimoList = await getEmprestimos();
+            ArrayList emprestimoList = null;
+            try
+            {
+                emprestimoList = await EmprestimosRepository.FindAll();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Não foi possível realizar a conexão com a base de dados.\n\n{ex.Message}",
+                    "Erro na conexão.",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                    );
+                return;
+            }
 
             Application.DoEvents();
             if (lb.InvokeRequired)
             {
-                EmprestimoBoxCallback fbc = new EmprestimoBoxCallback(emprestimoBoxLoad);
-                Invoke(fbc, new object[] { lb });
+                EmprestimoBoxCallback fbc = new(emprestimoBoxLoad);
+                Invoke(fbc, lb);
             }
             else
             {
@@ -239,7 +172,6 @@ namespace Emprestimos
                 }
 
                 lb.Refresh();
-                //lb.Update();
                 Application.DoEvents();
 
                 foreach (string item in selectedEmprestimos)
@@ -252,64 +184,52 @@ namespace Emprestimos
             }
         }
 
-        void workerItemList_DoWork(object sender, DoWorkEventArgs e)
+        // Time-consuming code that is supossed to not block
+        void WorkerDataFetch(object sender, DoWorkEventArgs e)
         {
-            //Glorious time-consuming code that no longer blocks!
             while (true)
             {
+                emprestimoBoxLoad(emprestimoBox);
                 itemBoxLoad(itemBox);
                 Application.DoEvents();
-                if (!realoadItems && pauseItemsEvent.WaitOne(30000))
+
+                if (!fetchData && dataFetchEvent.WaitOne(30000))
                 {
-                    pauseItemsEvent.Reset();
+                    dataFetchEvent.Reset();
                 }
                 else
                 {
-                    pauseItemsEvent.Set();
-                    realoadItems = false;
+                    dataFetchEvent.Set();
+                    fetchData = false;
                 }
             }
         }
 
-        void workerEmprestimos_DoWork(object sender, DoWorkEventArgs e)
+        void RequestDataFetch()
         {
-            //Glorious time-consuming code that no longer blocks!
-            while (true)
-            {
-                emprestimoBoxLoad(emprestimoBox);
-                Application.DoEvents();
-                if (!realoadEmprestimos && pauseEmprestimosEvent.WaitOne(30000))
-                {
-                    pauseEmprestimosEvent.Reset();
-                }
-                else
-                {
-                    pauseEmprestimosEvent.Set();
-                    realoadEmprestimos = false;
-                }
-            }
+            fetchData = true;
         }
 
         /* Get the selected values od Items */
         private void itemBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedItems = new object[itemBox.SelectedItems.Count];
+            selectedItems = new string[itemBox.SelectedItems.Count];
             itemBox.SelectedItems.CopyTo(selectedItems, 0);
         }
 
         /* Get the selected values of Emprestimos */
         private void emprestimoBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedEmprestimos = new object[emprestimoBox.SelectedItems.Count];
+            selectedEmprestimos = new string[emprestimoBox.SelectedItems.Count];
             emprestimoBox.SelectedItems.CopyTo(selectedEmprestimos, 0);
         }
 
         private void btnAddFree_Click(object sender, EventArgs e)
         {
-            AdicionarEmprestimo("");
+            AdicionarEmprestimo();
         }
 
-        public void AdicionarEmprestimo(string obs)
+        public void AdicionarEmprestimo(string obs = "")
         {
             Cursor.Current = Cursors.WaitCursor;
             // If there is some selected item
@@ -397,10 +317,8 @@ namespace Emprestimos
                             }
                         } while (credential == false && returnCode != 1223);
 
-                        realoadItems = true;
-                        pauseItemsEvent.Set();
-                        realoadEmprestimos = true;
-                        pauseEmprestimosEvent.Set();
+                        RequestDataFetch();
+                        dataFetchEvent.Set();
                     }
                     catch (MySqlException ex)
                     {
@@ -495,10 +413,8 @@ namespace Emprestimos
                             }
                         } while (credential == false && returnCode != 1223);
 
-                        realoadItems = true;
-                        pauseItemsEvent.Set();
-                        realoadEmprestimos = true;
-                        pauseEmprestimosEvent.Set();
+                        fetchData = true;
+                        dataFetchEvent.Set();
                     }
                     catch (MySqlException ex)
                     {
