@@ -58,7 +58,6 @@ namespace Emprestimos
 
             // Set Version and Developer
             Text += $" {AppInfo.Version}";
-            lblBarcode.Text = "<- Clique aqui para usar o leitor de código de barras!";
 
             // Creates and starts the worker for refresh the itemdBox
             try
@@ -641,50 +640,17 @@ namespace Emprestimos
         /* Get the item code and select it on the itemsBox */
         private void txtBarcode_TextChanged(object sender, EventArgs e)
         {
+            return;
+            // TODO: Filter Itens
+            /*
             string barcode = txtBarcode.Text.Trim();
-
-            if (barcode.StartsWith("0990") && barcode.EndsWith("90") && barcode.Length == 10)
+            int index = itemBox.FindString($"{barcode} |");
+            if (index >= 0)
             {
-                string item = parseItem(barcode);
-                int index = itemBox.FindString(item + " |");
-                if (index >= 0)
-                {
-                    itemBox.SetSelected(index, true);
-                }
-                else
-                {
-                    MessageBox.Show("Esse item não existe ou já está emprestado para alguém.", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-                txtBarcode.Focus();
+                itemBox.SetSelected(index, true);
             }
-
-            // http://online-barcode-generator.net/ - Interleaved 2 of 5 
-            // exemplo de codigo de item: 0990xxxx90
-        }
-
-        /* Parse the barcode readed to get the Matricula */
-        public string parseMatricula(string barcode)
-        {
-            string result = "";
-            if (barcode.StartsWith("0100"))
-            {
-                result = barcode.Substring(4, 6);
-            }
-            return result;
-        }
-
-        /* Parse the barcode readed to get a Item code */
-        public string parseItem(string barcode)
-        {
-            string result = "";
-
-            if (barcode.StartsWith("0990") && barcode.EndsWith("90") && barcode.Length == 10)
-            {
-                // Gets the item code and remove the zeroes at the start
-                result = barcode.Substring(4, 4);
-                result = Int32.Parse(result).ToString();
-            }
-            return result;
+            txtBarcode.Focus();
+            */
         }
 
         /* Clear the selected items */
@@ -713,12 +679,6 @@ namespace Emprestimos
                 emprestimoBox.ClearSelected();
             }
         }
-
-        private void lblBarcode_Click(object sender, EventArgs e)
-        {
-
-        }
-
 
         /* Pesquisa o nome completo e a OU de um usuário */
         private void btnPesquisar_Click(object sender, EventArgs e)

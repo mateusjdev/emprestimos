@@ -39,7 +39,6 @@
             freeLabel = new System.Windows.Forms.Label();
             btnFormHistory = new System.Windows.Forms.Button();
             txtBarcode = new System.Windows.Forms.TextBox();
-            lblBarcode = new System.Windows.Forms.Label();
             txtMatricula = new System.Windows.Forms.TextBox();
             label1 = new System.Windows.Forms.Label();
             btnEmprestarObs = new System.Windows.Forms.Button();
@@ -178,6 +177,7 @@
             // txtBarcode
             // 
             txtBarcode.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            txtBarcode.Enabled = false;
             txtBarcode.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
             txtBarcode.Location = new System.Drawing.Point(14, 785);
             txtBarcode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -188,23 +188,10 @@
             txtBarcode.TextChanged += txtBarcode_TextChanged;
             txtBarcode.KeyDown += txtBarcode_KeyDown;
             // 
-            // lblBarcode
-            // 
-            lblBarcode.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
-            lblBarcode.AutoSize = true;
-            lblBarcode.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
-            lblBarcode.ForeColor = System.Drawing.Color.Red;
-            lblBarcode.Location = new System.Drawing.Point(281, 786);
-            lblBarcode.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            lblBarcode.Name = "lblBarcode";
-            lblBarcode.Size = new System.Drawing.Size(94, 20);
-            lblBarcode.TabIndex = 24;
-            lblBarcode.Text = "lblBarcode";
-            lblBarcode.Click += lblBarcode_Click;
-            // 
             // txtMatricula
             // 
             txtMatricula.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            txtMatricula.Enabled = false;
             txtMatricula.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
             txtMatricula.Location = new System.Drawing.Point(904, 705);
             txtMatricula.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -300,7 +287,6 @@
             Controls.Add(btnEmprestarObs);
             Controls.Add(label1);
             Controls.Add(txtMatricula);
-            Controls.Add(lblBarcode);
             Controls.Add(txtBarcode);
             Controls.Add(btnFormHistory);
             Controls.Add(itemBox);
@@ -338,7 +324,6 @@
 		private System.Windows.Forms.Label lblDeveloper;
 		private System.Windows.Forms.Button btnFormHistory;
 		private System.Windows.Forms.TextBox txtBarcode;
-		private System.Windows.Forms.Label lblBarcode;
 		private System.Windows.Forms.TextBox txtMatricula;
 		private System.Windows.Forms.Label label1;
 		private System.Windows.Forms.Button btnEmprestarObs;
