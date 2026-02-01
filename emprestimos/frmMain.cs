@@ -612,7 +612,11 @@ namespace Emprestimos
 					// Verifies the credentials
 					using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain))
 					{
-						valid = domainContext.ValidateCredentials(usernameBuf.ToString(), passwordBuf.ToString());
+						valid = domainContext.ValidateCredentials(
+							usernameBuf.ToString(),
+							passwordBuf.ToString(),
+							ContextOptions.Negotiate
+							);
 					}
 
 					// Clear the memory allocated by CredUIPromptForWindowsCredentials 
