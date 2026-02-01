@@ -9,7 +9,6 @@ namespace Emprestimos.Libs
 {
     internal class CredUI
     {
-
         [DllImport("ole32.dll")]
         internal static extern void CoTaskMemFree(IntPtr ptr);
 
@@ -37,7 +36,7 @@ namespace Emprestimos.Libs
             );
 
         [DllImport("credui.dll", CharSet = CharSet.Auto)]
-        internal static extern int CredUIPromptForWindowsCredentials(
+        internal static extern CredUIPromptForWindowsCredentialsReturnCode CredUIPromptForWindowsCredentials(
             ref CREDUI_INFO notUsedHere,
             int authError,
             ref uint authPackage,
@@ -48,5 +47,17 @@ namespace Emprestimos.Libs
             ref bool fSave,
             int flags
             );
+
+        /*
+		* CredUIPromptForWindowsCredentials RETURNS
+		* 0	=	OK
+		* 
+		* 1223	=	ERROR_CANCELLED
+		*/
+        internal enum CredUIPromptForWindowsCredentialsReturnCode : Int32
+        {
+            None = 0,
+            Canceled = 1223
+        }
     }
 }

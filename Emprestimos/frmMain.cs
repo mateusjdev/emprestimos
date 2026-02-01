@@ -17,11 +17,13 @@ using System.ComponentModel;
 using System.Data;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
+using System.DirectoryServices.ActiveDirectory;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static Emprestimos.Libs.CredUI;
 
 namespace Emprestimos
 {
@@ -244,21 +246,9 @@ namespace Emprestimos
                 // Create MySQL connection
                 using MySqlConnection conn = Database.NewConnection();
                 conn.Open();
-                    try
-                    {
-                        // Open the connection
-                        tempConn.Open();
 
                 string username = null;
                 bool credential, success = false;
-                        int returnCode;
-                        string displayName = "";
-                        string userLastOU = "";
-                        do
-                        {
-                            // Verifies user credentials
-                            userName = null;
-                            credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
 
                 string displayName = "";
                 string userLastOU = "";
@@ -266,10 +256,10 @@ namespace Emprestimos
                 while (true)
                 {
                     // Verifies user credentials
-                    credential = GetCredentialsVistaAndUp(Database.Domain, out username, out int returnCode);
+                    credential = GetCredentialsVistaAndUp(Database.Domain, out username, out var returnCode);
 
                     // If Cancel clicked
-                    if (returnCode == 1223)
+                    if (returnCode == CredUIPromptForWindowsCredentialsReturnCode.Canceled)
                     {
                         break;
                     }
@@ -278,25 +268,12 @@ namespace Emprestimos
                     GetDomainUserInfo(username.ToString(), out displayName, out userLastOU);
 
                     Application.DoEvents();
-                            {
-                                if (credential && itemBox.SelectedItems.Count > 0)
-                                {
-                                    for (int i = 0; i < itemBox.SelectedItems.Count; i++)
-                                    {
-                                        // Retrieves each of the selected items
-                                        string item = itemBox.SelectedItems[i].ToString();
-                                        string[] itemData = item.Split('|');
-                                        item = itemData[0].Trim();
 
                     if (!credential)
                     {
                         MessageBox.Show("Usuário ou senha incoretos!");
                         continue;
                     }
-                                        {
-                                            if (itemAvailableList.HasRows)
-                                                itemAvailable = false;
-                                        }
 
                     // Pergunta se o usuário pode receber o item
                     DialogResult dialogResult = MessageBox.Show(
@@ -308,29 +285,8 @@ namespace Emprestimos
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question
                         );
-                                        else
-                                        {
-                                            MessageBox.Show("Este ítem não está disponível para empréstimo!", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                        }
-                                    }
 
                     if (dialogResult != DialogResult.Yes)
-                                    {
-                                        MessageBox.Show(String.Format("Item(s) emprestado(s) para {0} do curso {1}.", displayName.ToUpper(), userLastOU.ToUpper()),
-                                            "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show("Usuário ou senha incoretos!");
-                                }
-                            }
-                        } while (credential == false && returnCode != 1223);
-
-                        RequestDataFetch();
-                        dataFetchEvent.Set();
-                    }
-                    catch (MySqlException ex)
                     {
                         break;
                     }
@@ -416,7 +372,7 @@ namespace Emprestimos
 
                         string userName;
                         bool credential, success = false;
-                        int returnCode;
+                        CredUIPromptForWindowsCredentialsReturnCode returnCode;
                         do
                         {
                             // Verifies user credentials
@@ -424,7 +380,7 @@ namespace Emprestimos
                             credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
                             Application.DoEvents();
 
-                            if (returnCode != 1223)
+                            if (returnCode != CredUIPromptForWindowsCredentialsReturnCode.Canceled)
                             {
                                 if (credential && emprestimoBox.SelectedItems.Count > 0)
                                 {
@@ -468,7 +424,7 @@ namespace Emprestimos
                                     MessageBox.Show("Usuário ou senha incoretos!", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 }
                             }
-                        } while (credential == false && returnCode != 1223);
+                        } while (credential == false && returnCode != CredUIPromptForWindowsCredentialsReturnCode.Canceled);
 
                         fetchData = true;
                         dataFetchEvent.Set();
@@ -487,10 +443,23 @@ namespace Emprestimos
         }
 
         // Os métodos abaixo fazem parte do processo de autenticação do usuario.
-
-        public static bool GetCredentialsVistaAndUp(string serverName, out string userName, out int returnCode)
+        internal static bool GetCredentialsVistaAndUp(string serverName, out string userName, out CredUIPromptForWindowsCredentialsReturnCode returnCode)
         {
-            CredUI.CREDUI_INFO credui = new CredUI.CREDUI_INFO();
+            string domainName;
+
+            if (!string.IsNullOrWhiteSpace(Database.Domain))
+            {
+                domainName = Database.Domain;
+            }
+            else if (!AdDomain.CheckDomain(out domainName))
+            {
+                MessageBox.Show("Not in a AD domain.");
+                userName = string.Empty;
+                returnCode = CredUIPromptForWindowsCredentialsReturnCode.Canceled;
+                return false;
+            }
+
+            CREDUI_INFO credui = new CREDUI_INFO();
             credui.pszCaptionText = "Autenticação";
             credui.pszMessageText = "Por favor, entre com usuário e senha para " + serverName;
             credui.cbSize = Marshal.SizeOf(credui);
@@ -498,7 +467,7 @@ namespace Emprestimos
             IntPtr outCredBuffer = new IntPtr();
             uint outCredSize;
             bool save = false;
-            int result = CredUI.CredUIPromptForWindowsCredentials(
+            var result = CredUIPromptForWindowsCredentials(
                 ref credui,
                 0,
                 ref authPackage,
@@ -509,12 +478,7 @@ namespace Emprestimos
                 ref save,
                 1 /* Generic */
                 );
-            /*
-			 * CredUIPromptForWindowsCredentials RETURNS
-			 * 0	=	OK
-			 * 
-			 * 1223	=	ERROR_CANCELLED
-			 */
+
             var usernameBuf = new StringBuilder(100);
             var passwordBuf = new StringBuilder(100);
             var domainBuf = new StringBuilder(100);
@@ -528,14 +492,14 @@ namespace Emprestimos
             int maxPassword = 100;
             //if (result == 0)
             {
-                if (CredUI.CredUnPackAuthenticationBuffer(0, outCredBuffer, outCredSize, usernameBuf, ref maxUserName,
+                if (CredUnPackAuthenticationBuffer(0, outCredBuffer, outCredSize, usernameBuf, ref maxUserName,
                                                    domainBuf, ref maxDomain, passwordBuf, ref maxPassword))
                 {
                     //TODO: ms documentation says we should call this but i can't get it to work
                     //SecureZeroMem(outCredBuffer, outCredSize);
 
                     // Verifies the credentials
-                    using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain))
+                    using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain, domainName))
                     {
                         valid = domainContext.ValidateCredentials(
                             usernameBuf.ToString(),
@@ -545,7 +509,7 @@ namespace Emprestimos
                     }
 
                     // Clear the memory allocated by CredUIPromptForWindowsCredentials 
-                    CredUI.CoTaskMemFree(outCredBuffer);
+                    CoTaskMemFree(outCredBuffer);
                     /*networkCredential = new NetworkCredential()
 					{
 						UserName = usernameBuf.ToString(),
@@ -626,18 +590,25 @@ namespace Emprestimos
         private void btnPesquisar_Click(object sender, EventArgs e)
         {
             Cursor.Current = Cursors.WaitCursor;
-            string usuario = txtPesqUsuario.Text.Trim();
-            string displayName = "", userLastOU = "";
+            string usuario = txtPesqUsuario.Text;
 
-            if (usuario != String.Empty)
+            if (!string.IsNullOrWhiteSpace(usuario))
             {
                 // Get user parent OU
-                GetDomainUserInfo(usuario, out displayName, out userLastOU);
-                MessageBox.Show("USUÁRIO: " + usuario + "\nNOME: " + displayName + "\nSETOR / CURSO: " + userLastOU, "Dados do usuário", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GetDomainUserInfo(usuario, out string displayName, out string userLastOU);
+                MessageBox.Show(
+                    $"USUÁRIO: {usuario}\n" +
+                    $"NOME: {displayName}\n" +
+                    $"SETOR / CURSO: {userLastOU}",
+                    "Dados do usuário",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                    );
             }
 
             Cursor.Current = Cursors.Default;
         }
+
 
         /* Busca o nome e a OU do usuário */
         private void GetDomainUserInfo(string username, out string displayName, out string userLastOU)
@@ -645,14 +616,30 @@ namespace Emprestimos
             displayName = "";
             userLastOU = "";
 
-            // Get user user info
-            using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain))
-            {
-                try
-                {
-                    // Retreive a user
-                    UserPrincipal user = UserPrincipal.FindByIdentity(domainContext, username.ToString());
+            string domainName;
 
+            if (!string.IsNullOrWhiteSpace(Database.Domain))
+            {
+                // TODO: Check if domain exists
+                domainName = Database.Domain;
+            }
+            else if (!AdDomain.CheckDomain(out domainName))
+            {
+                MessageBox.Show("Not in a AD domain.");
+                return;
+            }
+
+            // TODO: Allow ContextType.Machine?
+
+            // Get user user info
+            using PrincipalContext domainContext = new(ContextType.Domain, domainName);
+
+            try
+            {
+                // Retreive a user
+                UserPrincipal user = UserPrincipal.FindByIdentity(domainContext, username.ToString());
+                if (user != null)
+                {
                     // Retreive the container
                     DirectoryEntry deUser = user.GetUnderlyingObject() as DirectoryEntry;
                     DirectoryEntry deUserContainer = deUser.Parent;
@@ -660,10 +647,14 @@ namespace Emprestimos
                     displayName = deUser.Properties["DisplayName"].Value.ToString();
                     userLastOU = ouList.Length > 0 ? ouList[0].Replace("OU=", "") : "NAO ENCONTRADO";
                 }
-                catch (Exception ex)
+                else
                 {
-                    MessageBox.Show("emprestimo: Houve algum erro ao pesquisar o usuário.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Nenhum usuário encontrado.");
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Houve algum erro ao pesquisar o usuário.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
