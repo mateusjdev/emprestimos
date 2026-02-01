@@ -229,22 +229,28 @@ namespace Emprestimos
             AdicionarEmprestimo();
         }
 
-        public void AdicionarEmprestimo(string obs = "")
+        public void AdicionarEmprestimo(string note = "")
         {
-            Cursor.Current = Cursors.WaitCursor;
             // If there is some selected item
-            if (itemBox.SelectedItems.Count > 0)
+            if (itemBox.SelectedItems.Count <= 0)
+            {
+                return;
+            }
+
+            Cursor.Current = Cursors.WaitCursor;
+
+            try
             {
                 // Create MySQL connection
-                using (MySqlConnection tempConn = Database.NewConnection())
-                {
+                using MySqlConnection conn = Database.NewConnection();
+                conn.Open();
                     try
                     {
                         // Open the connection
                         tempConn.Open();
 
-                        string userName;
-                        bool credential, success = false;
+                string username = null;
+                bool credential, success = false;
                         int returnCode;
                         string displayName = "";
                         string userLastOU = "";
@@ -254,20 +260,24 @@ namespace Emprestimos
                             userName = null;
                             credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
 
-                            // If Cancel clicked
-                            if (returnCode == 1223) return;
+                string displayName = "";
+                string userLastOU = "";
 
-                            // Get user info
-                            GetDomainUserInfo(userName.ToString(), out displayName, out userLastOU);
+                while (true)
+                {
+                    // Verifies user credentials
+                    credential = GetCredentialsVistaAndUp(Database.Domain, out username, out int returnCode);
 
-                            // Pergunta se o usuário pode receber o item
-                            DialogResult dialogResult = MessageBox.Show("USUÁRIO: " + userName + "\nNOME: " + displayName + "\nSETOR / CURSO: " + userLastOU
-                                + "\n\nVocê confirma o empréstimo?",
-                                "Confirmar empréstimo", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    // If Cancel clicked
+                    if (returnCode == 1223)
+                    {
+                        break;
+                    }
 
-                            Application.DoEvents();
+                    // Get user info
+                    GetDomainUserInfo(username.ToString(), out displayName, out userLastOU);
 
-                            if (returnCode != 1223 && dialogResult == DialogResult.Yes)
+                    Application.DoEvents();
                             {
                                 if (credential && itemBox.SelectedItems.Count > 0)
                                 {
@@ -278,33 +288,33 @@ namespace Emprestimos
                                         string[] itemData = item.Split('|');
                                         item = itemData[0].Trim();
 
-                                        // Verifies if the item is availeble
-                                        bool itemAvailable = true;
-                                        string sqlVerifiesItemAvailable = "SELECT id FROM `emprestimo` WHERE item_id = " + item + " AND devolucao IS NULL;";
-                                        using (MySqlCommand verifiesItemAvailableComm = new MySqlCommand(sqlVerifiesItemAvailable, tempConn))
-                                        using (MySqlDataReader itemAvailableList = verifiesItemAvailableComm.ExecuteReader())
+                    if (!credential)
+                    {
+                        MessageBox.Show("Usuário ou senha incoretos!");
+                        continue;
+                    }
                                         {
                                             if (itemAvailableList.HasRows)
                                                 itemAvailable = false;
                                         }
 
-                                        if (itemAvailable)
-                                        {
-                                            // Adds a new emprestimo
-                                            string sqlAddEmprestimoComm = "INSERT INTO `emprestimo`(`item_id`, `retirada`, `usuario`, `observacao`) " +
-                                                                            " VALUES(" + item + ", NOW(), '" + userName + "', '" + obs.ToString() + "');";
-                                            using (MySqlCommand addEmprestimoComm = new MySqlCommand(sqlAddEmprestimoComm, tempConn))
-                                            {
-                                                success = addEmprestimoComm.ExecuteNonQuery() > 0;
-                                            }
-                                        }
+                    // Pergunta se o usuário pode receber o item
+                    DialogResult dialogResult = MessageBox.Show(
+                        $"USUÁRIO: {username}\n" +
+                        $"NOME: {displayName}\n" +
+                        $"SETOR / CURSO: {userLastOU}\n\n" +
+                        "Você confirma o empréstimo?",
+                        "Confirmar empréstimo",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question
+                        );
                                         else
                                         {
                                             MessageBox.Show("Este ítem não está disponível para empréstimo!", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                         }
                                     }
 
-                                    if (success)
+                    if (dialogResult != DialogResult.Yes)
                                     {
                                         MessageBox.Show(String.Format("Item(s) emprestado(s) para {0} do curso {1}.", displayName.ToUpper(), userLastOU.ToUpper()),
                                             "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -322,14 +332,61 @@ namespace Emprestimos
                     }
                     catch (MySqlException ex)
                     {
-                        MessageBox.Show("emprestimo: Houve algum problema durante a realização do empréstimo.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        break;
                     }
-                    catch (Exception ex)
+
+                    // TODO: Can SelectedItems be changed beetween credential validation (ui locked?)
+                    bool hasItemSelected = itemBox.SelectedItems.Count > 0;
+                    if (credential && hasItemSelected)
                     {
-                        MessageBox.Show("emprestimo: Houve algum erro no processo do empréstimo.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        for (int i = 0; i < itemBox.SelectedItems.Count; i++)
+                        {
+                            // Retrieves each of the selected items
+                            string itemId = itemBox.SelectedItems[i].ToString();
+                            string[] itemData = itemId.Split('|');
+                            itemId = itemData[0].Trim();
+
+                            // Verifies if the item is availeble
+                            bool estaEmprestado = EmprestimosRepository.IsBorrowed(conn, itemId);
+                            if (estaEmprestado)
+                            {
+                                MessageBox.Show(
+                                    $"Este ítem não está disponível para empréstimo!\n\n{itemData[0]}\n{itemData[1]}\n{itemData[2]}",
+                                    "Atenção",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Warning
+                                    );
+                            }
+                            else
+                            {
+                                success = EmprestimosRepository.Borrow(conn, itemId, username, note);
+                            }
+                        }
+
+                        if (success)
+                        {
+                            MessageBox.Show(
+                                $"Item(s) emprestado(s) para {displayName.ToUpper()} do curso {userLastOU.ToUpper()}.",
+                                "Sucesso",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information
+                                );
+                        }
                     }
                 }
+
+                RequestDataFetch();
+                dataFetchEvent.Set();
             }
+            catch (MySqlException ex)
+            {
+                MessageBox.Show($"Houve algum problema durante a realização do empréstimo.\n\n{ex.Message}", "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Houve algum erro no processo do empréstimo.\n\n{ex.Message}", "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
             Cursor.Current = Cursors.Default;
         }
 

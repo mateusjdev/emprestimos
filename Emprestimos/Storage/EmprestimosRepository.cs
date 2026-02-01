@@ -6,6 +6,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace Emprestimos.Storage
 {
@@ -34,6 +35,24 @@ namespace Emprestimos.Storage
             }
 
             return list;
+        }
+
+        internal static bool IsBorrowed(MySqlConnection conn, string itemId)
+        {
+            string sql = $"SELECT id FROM `emprestimo` WHERE item_id = {itemId} AND devolucao IS NULL;";
+            using MySqlCommand sqlCommand = new MySqlCommand(sql, conn);
+            using MySqlDataReader dataReader = sqlCommand.ExecuteReader();
+            return dataReader.HasRows;
+        }
+
+        // Adds a new emprestimo
+        internal static bool Borrow(MySqlConnection conn, string itemId, string username, string note)
+        {
+            string sql = "INSERT INTO `emprestimo`" +
+                "(`item_id`, `retirada`, `usuario`, `observacao`)" +
+                $"VALUES({itemId}, NOW(), '{username}', '{note}');";
+            using MySqlCommand sqlCommand = new MySqlCommand(sql, conn);
+            return sqlCommand.ExecuteNonQuery() > 0;
         }
     }
 }
