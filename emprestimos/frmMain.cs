@@ -121,15 +121,19 @@ namespace Emprestimos
 				{
 					tempConn.Open();
 
-					string sqlGetItemComm = "SELECT DISTINCT CONCAT(T1.id, ' | ', T1.descricao) AS item FROM `item` T1 " +
-							" LEFT OUTER JOIN `emprestimo` T2 ON T1.id = T2.item_id " +
-							" WHERE " +
-								" T1.id NOT IN (" +
-										" SELECT T3.item_id FROM `emprestimo` T3 WHERE T3.devolucao IS NULL AND T3.item_id = T1.id) " +
-								" OR T2.item_id IS NULL " +
-							" ORDER BY T1.tipo_item_id ASC, T1.id ASC;";
-                    
-					using (MySqlCommand getItemComm = new MySqlCommand(sqlGetItemComm, tempConn))
+                    string sqlGetItemComm = "SELECT DISTINCT " +
+                        "T1.tipo_item_id, T1.id, " +
+                        "CONCAT(T1.id, ' | ', T1.descricao) AS item " +
+                        "FROM `item` T1 " +
+                        "LEFT OUTER JOIN `emprestimo` T2 ON T1.id = T2.item_id " +
+                        "WHERE T1.id NOT IN (" +
+                            "SELECT T3.item_id FROM `emprestimo` T3 " +
+                            "WHERE T3.devolucao IS NULL AND T3.item_id = T1.id" +
+                        ") " +
+                        "OR T2.item_id IS NULL " +
+                        "ORDER BY T1.tipo_item_id ASC, T1.id ASC;";
+
+                    using (MySqlCommand getItemComm = new MySqlCommand(sqlGetItemComm, tempConn))
 					using (MySqlDataReader itemsList = await getItemComm.ExecuteReaderAsync())
 					{
 						// Reads each row from DataReader
