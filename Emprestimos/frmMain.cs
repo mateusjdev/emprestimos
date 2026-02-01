@@ -134,7 +134,7 @@ namespace Emprestimos
                         "ORDER BY T1.tipo_item_id ASC, T1.id ASC;";
 
                     using (MySqlCommand getItemComm = new MySqlCommand(sqlGetItemComm, tempConn))
-					using (MySqlDataReader itemsList = await getItemComm.ExecuteReaderAsync())
+					using (var itemsList = await getItemComm.ExecuteReaderAsync())
 					{
 						// Reads each row from DataReader
 						while (itemsList.Read())
@@ -174,7 +174,7 @@ namespace Emprestimos
 							" ORDER BY T1.item_id ASC;";
 
 					using (MySqlCommand getEmprestimoComm = new MySqlCommand(sqlGetEmprestimoComm, tempConn))
-					using (MySqlDataReader emprestimosList = await getEmprestimoComm.ExecuteReaderAsync())
+					using (var emprestimosList = await getEmprestimoComm.ExecuteReaderAsync())
 					{
 						// Reads each row from DataReader
 						while (emprestimosList.Read())
