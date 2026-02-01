@@ -18,6 +18,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Emprestimos.Storage;
 using MySql.Data.MySqlClient;
 
 namespace Emprestimos
@@ -115,7 +116,7 @@ namespace Emprestimos
 			ArrayList list = new ArrayList();
 
 			// Open MySQL connection
-			using (MySqlConnection tempConn = DBConnection.create())
+			using (MySqlConnection tempConn = Database.NewConnection())
 			{
 				try
 				{
@@ -162,7 +163,7 @@ namespace Emprestimos
 			ArrayList list = new ArrayList();
 
 			// Open MySQL connection
-			using (MySqlConnection tempConn = DBConnection.create())
+			using (MySqlConnection tempConn = Database.NewConnection())
 			{
 				try
 				{
@@ -330,7 +331,7 @@ namespace Emprestimos
 			if (itemBox.SelectedItems.Count > 0)
 			{
 				// Create MySQL connection
-				using (MySqlConnection tempConn = DBConnection.create())
+				using (MySqlConnection tempConn = Database.NewConnection())
 				{
 					try
 					{
@@ -346,7 +347,7 @@ namespace Emprestimos
 						{
 							// Verifies user credentials
 							userName = null;
-							credential = GetCredentialsVistaAndUp(DBConnection.getDomain(), out userName, out returnCode);
+							credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
 
 							// If Cancel clicked
 							if (returnCode == 1223) return;
@@ -447,7 +448,7 @@ namespace Emprestimos
 			if (emprestimoBox.SelectedItems.Count > 0)
 			{
 				// Create MySQL connection
-				using (MySqlConnection tempConn = DBConnection.create())
+				using (MySqlConnection tempConn = Database.NewConnection())
 				{
 					try
 					{
@@ -461,7 +462,7 @@ namespace Emprestimos
 						{
 							// Verifies user credentials
 							userName = null;
-							credential = GetCredentialsVistaAndUp(DBConnection.getDomain(), out userName, out returnCode);
+							credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
 							Application.DoEvents();
 
 							if (returnCode != 1223)

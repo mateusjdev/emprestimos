@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Windows.Forms;
+using Emprestimos.Storage;
 using MySql.Data.MySqlClient;
 
 namespace Emprestimos
@@ -21,14 +22,14 @@ namespace Emprestimos
 			// Defines dataset
 			dbDataSet = new DataSet();
 			// Defines connection string
-			dbConn = DBConnection.create();
+			dbConn = Database.NewConnection();
 		}
 
 		// Inicializa o form carregando o DataGrid
 		private void frmItens_Load(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = DBConnection.create())
+			using (dbConn = Database.NewConnection())
 			{
 				// Adiciona a coluna de combobox para o campo tipo_item_id
 				string sqlGetTiposItem = "SELECT `id`, `descricao` FROM `tipo_item` ORDER BY `descricao` ASC;";
@@ -62,7 +63,7 @@ namespace Emprestimos
 		private void GetData()
 		{
 			// Open MySQL connection
-			using (dbConn = DBConnection.create())
+			using (dbConn = Database.NewConnection())
 			{
 				string sqlGetItens = "SELECT `id`, `descricao`, `tipo_item_id` FROM `item` ORDER BY `descricao` ASC;";
 				using (MySqlCommand dbComGetTipoItem = new MySqlCommand(sqlGetItens, dbConn))
@@ -93,7 +94,7 @@ namespace Emprestimos
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = DBConnection.create())
+			using (dbConn = Database.NewConnection())
 			{
 				try
 				{

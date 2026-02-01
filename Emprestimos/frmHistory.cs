@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Windows.Forms;
+using Emprestimos.Storage;
 using MySql.Data.MySqlClient;
 
 namespace Emprestimos
@@ -73,7 +74,7 @@ namespace Emprestimos
 			Cursor.Current = Cursors.WaitCursor;
 
 			// Open MySQL connection
-			using (MySqlConnection tempConn = DBConnection.create())
+			using (MySqlConnection tempConn = Database.NewConnection())
 			{
 				string query = " ";
 				int waux = 0, haux = 0;

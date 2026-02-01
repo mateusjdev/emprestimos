@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Windows.Forms;
+using Emprestimos.Storage;
 using MySql.Data.MySqlClient;
 
 namespace Emprestimos
@@ -21,7 +22,7 @@ namespace Emprestimos
 			// Defines dataset
 			dbDataSet = new DataSet();
 			// Defines connection string
-			dbConn = DBConnection.create();
+			dbConn = Database.NewConnection();
 		}
 
 		// Inicializa o form carregando o DataGrid
@@ -43,7 +44,7 @@ namespace Emprestimos
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			// Open MySQL connection
-			using (dbConn = DBConnection.create())
+			using (dbConn = Database.NewConnection())
 			{
 				// Stored procedure for insert
 				MySqlCommand mysqlInsert = new MySqlCommand("INSERT INTO tipo_item(id, descricao) VALUES(TRIM(@id), TRIM(@descricao))", dbConn);
@@ -70,7 +71,7 @@ namespace Emprestimos
 		private void GetData()
 		{
 			// Open MySQL connection
-			using (dbConn = DBConnection.create())
+			using (dbConn = Database.NewConnection())
 			{
 				string sqlGetTiposItem = "SELECT `id`, `descricao` FROM `tipo_item` ORDER BY `descricao` ASC;";
 				using (MySqlCommand dbComGetTipoItem = new MySqlCommand(sqlGetTiposItem, dbConn))
