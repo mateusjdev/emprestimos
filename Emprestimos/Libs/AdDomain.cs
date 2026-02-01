@@ -10,15 +10,13 @@ namespace Emprestimos.Libs
 {
     internal class AdDomain
     {
-        internal static bool CheckDomain(out string domainName)
+        internal static bool CheckDomain(ref string domainName)
         {
             bool isInDomain = true;
-            string _domainName = "";
             try
             {
                 var domain = Domain.GetComputerDomain();
-                _domainName = domain.Name;
-                MessageBox.Show(_domainName);
+                domainName = domain.Name;
             }
             catch (ActiveDirectoryObjectNotFoundException)
             {
@@ -30,7 +28,6 @@ namespace Emprestimos.Libs
                 // Network or other error
                 isInDomain = false;
             }
-            domainName = _domainName;
             return isInDomain;
         }
     }

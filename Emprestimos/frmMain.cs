@@ -210,6 +210,7 @@ namespace Emprestimos
         void RequestDataFetch()
         {
             fetchData = true;
+            dataFetchEvent.Set();
         }
 
         /* Get the selected values od Items */
@@ -248,7 +249,7 @@ namespace Emprestimos
                 conn.Open();
 
                 string username = null;
-                bool credential, success = false;
+                bool credential;
 
                 string displayName = "";
                 string userLastOU = "";
@@ -291,48 +292,44 @@ namespace Emprestimos
                         break;
                     }
 
-                    // TODO: Can SelectedItems be changed beetween credential validation (ui locked?)
-                    bool hasItemSelected = itemBox.SelectedItems.Count > 0;
-                    if (credential && hasItemSelected)
+                    bool success = false;
+
+                    for (int i = 0; i < itemBox.SelectedItems.Count; i++)
                     {
-                        for (int i = 0; i < itemBox.SelectedItems.Count; i++)
-                        {
-                            // Retrieves each of the selected items
-                            string itemId = itemBox.SelectedItems[i].ToString();
-                            string[] itemData = itemId.Split('|');
-                            itemId = itemData[0].Trim();
+                        // Retrieves each of the selected items
+                        var il = ItemLivre.Parse(itemBox.SelectedItems[i].ToString());
 
-                            // Verifies if the item is availeble
-                            bool estaEmprestado = EmprestimosRepository.IsBorrowed(conn, itemId);
-                            if (estaEmprestado)
-                            {
-                                MessageBox.Show(
-                                    $"Este ítem não está disponível para empréstimo!\n\n{itemData[0]}\n{itemData[1]}\n{itemData[2]}",
-                                    "Atenção",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Warning
-                                    );
-                            }
-                            else
-                            {
-                                success = EmprestimosRepository.Borrow(conn, itemId, username, note);
-                            }
-                        }
-
-                        if (success)
+                        // Verifies if the item is availeble
+                        bool estaEmprestado = EmprestimosRepository.IsBorrowed(conn, il.Id);
+                        if (estaEmprestado)
                         {
                             MessageBox.Show(
-                                $"Item(s) emprestado(s) para {displayName.ToUpper()} do curso {userLastOU.ToUpper()}.",
-                                "Sucesso",
+                                $"Este ítem não está disponível para empréstimo!\n\n{il.Id}\n{il.Descricao}",
+                                "Atenção",
                                 MessageBoxButtons.OK,
-                                MessageBoxIcon.Information
+                                MessageBoxIcon.Warning
                                 );
                         }
+                        else
+                        {
+                            success = EmprestimosRepository.Borrow(conn, il.Id, username, note);
+                        }
                     }
+
+                    if (success)
+                    {
+                        MessageBox.Show(
+                            $"Item(s) emprestado(s) para {displayName.ToUpper()} do curso {userLastOU.ToUpper()}.",
+                            "Sucesso",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information
+                            );
+                    }
+
+                    break;
                 }
 
                 RequestDataFetch();
-                dataFetchEvent.Set();
             }
             catch (MySqlException ex)
             {
@@ -358,110 +355,97 @@ namespace Emprestimos
         /* Finish the loan of a item */
         private void btnDelFree_Click(object sender, EventArgs e)
         {
-            Cursor.Current = Cursors.WaitCursor;
             // If there is some selected item
-            if (emprestimoBox.SelectedItems.Count > 0)
+            if (emprestimoBox.SelectedItems.Count <= 0)
             {
-                // Create MySQL connection
-                using (MySqlConnection tempConn = Database.NewConnection())
-                {
-                    try
-                    {
-                        // Open the connection
-                        tempConn.Open();
-
-                        string userName;
-                        bool credential, success = false;
-                        CredUIPromptForWindowsCredentialsReturnCode returnCode;
-                        do
-                        {
-                            // Verifies user credentials
-                            userName = null;
-                            credential = GetCredentialsVistaAndUp(Database.Domain, out userName, out returnCode);
-                            Application.DoEvents();
-
-                            if (returnCode != CredUIPromptForWindowsCredentialsReturnCode.Canceled)
-                            {
-                                if (credential && emprestimoBox.SelectedItems.Count > 0)
-                                {
-                                    for (int i = 0; i < emprestimoBox.SelectedItems.Count; i++)
-                                    {
-                                        // Retrieves each of the selected items
-                                        string item = emprestimoBox.SelectedItems[i].ToString();
-                                        string[] itemData = item.Split('|');
-                                        item = itemData[0].Trim();
-                                        string itemDesc = itemData[1].Trim();
-                                        string usuario = itemData[2].Trim();
-
-                                        // Verifica se o usuario autenticado foi o que retirou o item
-                                        //if (userName.CompareTo(usuario) == 0)
-                                        //{
-                                        // Adds a new emprestimo
-                                        string sqlFinishEmprestimoComm = "UPDATE `emprestimo` SET " +
-                                                                            " devolucao = NOW(), " +
-                                                                            " conferente = '" + userName + "' " +
-                                                                        " WHERE item_id = " + item +
-                                                                            " AND usuario = '" + usuario + "' " +
-                                                                            " AND devolucao IS NULL;";
-                                        using (MySqlCommand finishEmprestimoComm = new MySqlCommand(sqlFinishEmprestimoComm, tempConn))
-                                        {
-                                            success = finishEmprestimoComm.ExecuteNonQuery() > 0;
-                                        }
-                                        //}
-                                        //else
-                                        //{
-                                        //	MessageBox.Show("O item " + itemDesc + " não foi retirado por " + userName);
-                                        //}
-                                    }
-
-                                    if (success)
-                                    {
-                                        MessageBox.Show("Item(s) devolvido(s) com sucesso.", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show("Usuário ou senha incoretos!", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                }
-                            }
-                        } while (credential == false && returnCode != CredUIPromptForWindowsCredentialsReturnCode.Canceled);
-
-                        fetchData = true;
-                        dataFetchEvent.Set();
-                    }
-                    catch (MySqlException ex)
-                    {
-                        MessageBox.Show("emprestimo: Houve algum problema durante a devolução do ítem.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("emprestimo: Houve algum erro no processo da devolução.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
+                return;
             }
+
+            Cursor.Current = Cursors.WaitCursor;
+
+            // Create MySQL connection
+            using MySqlConnection tempConn = Database.NewConnection();
+            try
+            {
+                // Open the connection
+                tempConn.Open();
+
+                string username;
+                bool credential = false;
+                CredUIPromptForWindowsCredentialsReturnCode returnCode;
+                while (true)
+                {
+                    // Verifies user credentials
+                    username = null;
+                    credential = GetCredentialsVistaAndUp(Database.Domain, out username, out returnCode);
+                    Application.DoEvents();
+
+                    if (returnCode == CredUIPromptForWindowsCredentialsReturnCode.Canceled)
+                    {
+                        break;
+                    }
+
+                    if (!credential)
+                    {
+                        MessageBox.Show("Usuário ou senha incoretos!", "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        continue;
+                    }
+
+                    bool success = false;
+
+                    for (int i = 0; i < emprestimoBox.SelectedItems.Count; i++)
+                    {
+                        // Retrieves each of the selected items
+                        var ie = ItemEmprestado.Parse(emprestimoBox.SelectedItems[i].ToString());
+
+                        // Verifica se o usuario autenticado foi o que retirou o item
+                        //if (userName.CompareTo(usuario) == 0)
+                        //{
+                        // Adds a new emprestimo
+                        success = EmprestimosRepository.Return(tempConn, username, ie);
+                        //}
+                        //else
+                        //{
+                        //	MessageBox.Show("O item " + itemDesc + " não foi retirado por " + userName);
+                        //}
+                    }
+
+                    if (success)
+                    {
+                        MessageBox.Show("Item(s) devolvido(s) com sucesso.", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);   
+                    }
+
+                    break;
+                }
+
+                RequestDataFetch();
+            }
+            catch (MySqlException ex)
+            {
+                MessageBox.Show("Houve algum problema durante a devolução do ítem.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Houve algum erro no processo da devolução.\n" + ex.Message, "Falha", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
             Cursor.Current = Cursors.Default;
         }
 
         // Os métodos abaixo fazem parte do processo de autenticação do usuario.
-        internal static bool GetCredentialsVistaAndUp(string serverName, out string userName, out CredUIPromptForWindowsCredentialsReturnCode returnCode)
+        internal static bool GetCredentialsVistaAndUp(string domain, out string username, out CredUIPromptForWindowsCredentialsReturnCode returnCode)
         {
-            string domainName;
-
-            if (!string.IsNullOrWhiteSpace(Database.Domain))
-            {
-                domainName = Database.Domain;
-            }
-            else if (!AdDomain.CheckDomain(out domainName))
+            if (string.IsNullOrWhiteSpace(domain) && !AdDomain.CheckDomain(ref domain))
             {
                 MessageBox.Show("Not in a AD domain.");
-                userName = string.Empty;
+                username = string.Empty;
                 returnCode = CredUIPromptForWindowsCredentialsReturnCode.Canceled;
                 return false;
             }
 
             CREDUI_INFO credui = new CREDUI_INFO();
             credui.pszCaptionText = "Autenticação";
-            credui.pszMessageText = "Por favor, entre com usuário e senha para " + serverName;
+            credui.pszMessageText = $"Por favor, entre com usuário e senha para {domain}.";
             credui.cbSize = Marshal.SizeOf(credui);
             uint authPackage = 0;
             IntPtr outCredBuffer = new IntPtr();
@@ -485,7 +469,7 @@ namespace Emprestimos
 
             // Verifies the credentials
             bool valid = false;
-            userName = null;
+            username = null;
 
             int maxUserName = 100;
             int maxDomain = 100;
@@ -499,7 +483,7 @@ namespace Emprestimos
                     //SecureZeroMem(outCredBuffer, outCredSize);
 
                     // Verifies the credentials
-                    using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain, domainName))
+                    using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain, domain))
                     {
                         valid = domainContext.ValidateCredentials(
                             usernameBuf.ToString(),
@@ -516,7 +500,7 @@ namespace Emprestimos
 						Password = passwordBuf.ToString(),
 						Domain = domainBuf.ToString()
 					};*/
-                    userName = usernameBuf.ToString();
+                    username = usernameBuf.ToString();
                 }
             }
 
@@ -616,14 +600,14 @@ namespace Emprestimos
             displayName = "";
             userLastOU = "";
 
-            string domainName;
+            string domainName = string.Empty;
 
             if (!string.IsNullOrWhiteSpace(Database.Domain))
             {
                 // TODO: Check if domain exists
                 domainName = Database.Domain;
             }
-            else if (!AdDomain.CheckDomain(out domainName))
+            else if (!AdDomain.CheckDomain(ref domainName))
             {
                 MessageBox.Show("Not in a AD domain.");
                 return;
@@ -671,6 +655,54 @@ namespace Emprestimos
         {
             AboutView aboutView = new AboutView();
             aboutView.Show();
+        }
+    }
+
+    internal class ItemLivre
+    {
+        public string Id { get; private set; }
+        public string Descricao { get; private set; }
+
+        private ItemLivre() { }
+
+        internal static ItemLivre Parse(string s)
+        {
+            string[] item = s.Split('|');
+            return new ItemLivre
+            {
+                Id = item[0].Trim(),
+                Descricao = item[1].Trim()
+            };
+        }
+
+        internal static string Stringify(ItemLivre i)
+        {
+            return $"{i.Id} | {i.Descricao}";
+        }
+    }
+
+    internal class ItemEmprestado
+    {
+        public string ItemId { get; private set; }
+        public string ItemDescricao { get; private set; }
+        public string CodPessoa { get; private set; }
+
+        private ItemEmprestado() { }
+
+        internal static ItemEmprestado Parse(string s)
+        {
+            string[] item = s.Split('|');
+            return new ItemEmprestado
+            {
+                ItemId = item[0].Trim(),
+                ItemDescricao = item[1].Trim(),
+                CodPessoa = item[2].Trim()
+            };
+        }
+
+        internal static string Stringify(ItemEmprestado i)
+        {
+            return $"{i.ItemId} | {i.ItemDescricao} | {i.CodPessoa}";
         }
     }
 }

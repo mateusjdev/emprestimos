@@ -54,5 +54,16 @@ namespace Emprestimos.Storage
             using MySqlCommand sqlCommand = new MySqlCommand(sql, conn);
             return sqlCommand.ExecuteNonQuery() > 0;
         }
+
+        internal static bool Return(MySqlConnection conn, string username, ItemEmprestado ie)
+        {
+            string sql = "UPDATE `emprestimo` SET devolucao = NOW(), " +
+                $"conferente = '{username} ' " +
+                $"WHERE item_id = {ie.ItemId} " +
+                $"AND usuario = '{ie.CodPessoa}' " +
+                "AND devolucao IS NULL;";
+            using MySqlCommand finishEmprestimoComm = new MySqlCommand(sql, conn);
+            return finishEmprestimoComm.ExecuteNonQuery() > 0;
+        }
     }
 }

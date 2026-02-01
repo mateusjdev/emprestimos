@@ -63,7 +63,7 @@ namespace Emprestimos
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show("emprestimo: The data could not be bind to the data grid.\n" + ex.Message);
+				MessageBox.Show("The data could not be bind to the data grid.\n" + ex.Message);
 			}
 		}
 

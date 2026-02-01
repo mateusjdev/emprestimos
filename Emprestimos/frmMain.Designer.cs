@@ -321,7 +321,6 @@
 		private System.Windows.Forms.Button btnDelFree;
 		private System.Windows.Forms.ListBox emprestimoBox;
 		private System.Windows.Forms.Label freeLabel;
-		private System.Windows.Forms.Label lblDeveloper;
 		private System.Windows.Forms.Button btnFormHistory;
 		private System.Windows.Forms.TextBox txtBarcode;
 		private System.Windows.Forms.TextBox txtMatricula;
