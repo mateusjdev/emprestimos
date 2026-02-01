@@ -20,84 +20,89 @@
 			base.Dispose(disposing);
 		}
 
-		#region Windows Form Designer generated code
+        #region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
-		private void InitializeComponent()
-		{
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmObservacao));
-			this.lblObs = new System.Windows.Forms.Label();
-			this.txtObservacao = new System.Windows.Forms.TextBox();
-			this.btnEmprestar = new System.Windows.Forms.Button();
-			this.btnCancelar = new System.Windows.Forms.Button();
-			this.SuspendLayout();
-			// 
-			// lblObs
-			// 
-			this.lblObs.AutoSize = true;
-			this.lblObs.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.lblObs.Location = new System.Drawing.Point(12, 25);
-			this.lblObs.Name = "lblObs";
-			this.lblObs.Size = new System.Drawing.Size(289, 20);
-			this.lblObs.TabIndex = 0;
-			this.lblObs.Text = "Pra quem está sendo emprestado?";
-			// 
-			// txtObservacao
-			// 
-			this.txtObservacao.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.txtObservacao.Location = new System.Drawing.Point(16, 59);
-			this.txtObservacao.Name = "txtObservacao";
-			this.txtObservacao.Size = new System.Drawing.Size(383, 26);
-			this.txtObservacao.TabIndex = 1;
-			// 
-			// btnEmprestar
-			// 
-			this.btnEmprestar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-			this.btnEmprestar.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnEmprestar.Location = new System.Drawing.Point(285, 111);
-			this.btnEmprestar.Name = "btnEmprestar";
-			this.btnEmprestar.Size = new System.Drawing.Size(114, 34);
-			this.btnEmprestar.TabIndex = 2;
-			this.btnEmprestar.Text = "Emprestar";
-			this.btnEmprestar.UseVisualStyleBackColor = false;
-			this.btnEmprestar.Click += new System.EventHandler(this.btnEmprestar_Click);
-			// 
-			// btnCancelar
-			// 
-			this.btnCancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
-			this.btnCancelar.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnCancelar.Location = new System.Drawing.Point(16, 111);
-			this.btnCancelar.Name = "btnCancelar";
-			this.btnCancelar.Size = new System.Drawing.Size(114, 34);
-			this.btnCancelar.TabIndex = 3;
-			this.btnCancelar.Text = "Cancelar";
-			this.btnCancelar.UseVisualStyleBackColor = false;
-			this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-			// 
-			// frmObservacao
-			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.ClientSize = new System.Drawing.Size(411, 157);
-			this.Controls.Add(this.btnCancelar);
-			this.Controls.Add(this.btnEmprestar);
-			this.Controls.Add(this.txtObservacao);
-			this.Controls.Add(this.lblObs);
-			this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-			this.Name = "frmObservacao";
-			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-			this.Text = "Observação";
-			this.ResumeLayout(false);
-			this.PerformLayout();
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmObservacao));
+            lblObs = new System.Windows.Forms.Label();
+            txtObservacao = new System.Windows.Forms.TextBox();
+            btnEmprestar = new System.Windows.Forms.Button();
+            btnCancelar = new System.Windows.Forms.Button();
+            SuspendLayout();
+            // 
+            // lblObs
+            // 
+            lblObs.AutoSize = true;
+            lblObs.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            lblObs.Location = new System.Drawing.Point(14, 29);
+            lblObs.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblObs.Name = "lblObs";
+            lblObs.Size = new System.Drawing.Size(289, 20);
+            lblObs.TabIndex = 0;
+            lblObs.Text = "Pra quem está sendo emprestado?";
+            // 
+            // txtObservacao
+            // 
+            txtObservacao.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+            txtObservacao.Location = new System.Drawing.Point(19, 68);
+            txtObservacao.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            txtObservacao.Name = "txtObservacao";
+            txtObservacao.Size = new System.Drawing.Size(446, 26);
+            txtObservacao.TabIndex = 1;
+            // 
+            // btnEmprestar
+            // 
+            btnEmprestar.BackColor = System.Drawing.Color.FromArgb(128, 255, 128);
+            btnEmprestar.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            btnEmprestar.Location = new System.Drawing.Point(332, 128);
+            btnEmprestar.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnEmprestar.Name = "btnEmprestar";
+            btnEmprestar.Size = new System.Drawing.Size(133, 39);
+            btnEmprestar.TabIndex = 2;
+            btnEmprestar.Text = "Emprestar";
+            btnEmprestar.UseVisualStyleBackColor = false;
+            btnEmprestar.Click += btnEmprestar_Click;
+            // 
+            // btnCancelar
+            // 
+            btnCancelar.BackColor = System.Drawing.Color.FromArgb(255, 128, 128);
+            btnCancelar.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            btnCancelar.Location = new System.Drawing.Point(19, 128);
+            btnCancelar.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnCancelar.Name = "btnCancelar";
+            btnCancelar.Size = new System.Drawing.Size(133, 39);
+            btnCancelar.TabIndex = 3;
+            btnCancelar.Text = "Cancelar";
+            btnCancelar.UseVisualStyleBackColor = false;
+            btnCancelar.Click += btnCancelar_Click;
+            // 
+            // frmObservacao
+            // 
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            ClientSize = new System.Drawing.Size(479, 181);
+            Controls.Add(btnCancelar);
+            Controls.Add(btnEmprestar);
+            Controls.Add(txtObservacao);
+            Controls.Add(lblObs);
+            Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+            Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            Name = "frmObservacao";
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            Text = "Observação";
+            ResumeLayout(false);
+            PerformLayout();
 
-		}
+        }
 
-		#endregion
+        #endregion
 
-		private System.Windows.Forms.Label lblObs;
+        private System.Windows.Forms.Label lblObs;
 		private System.Windows.Forms.TextBox txtObservacao;
 		private System.Windows.Forms.Button btnEmprestar;
 		private System.Windows.Forms.Button btnCancelar;
