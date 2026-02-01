@@ -7,6 +7,10 @@
  * Description: This is the file of the formMain class, responsable for the application main window.
  **/
 
+using Emprestimos.Libs;
+using Emprestimos.Storage;
+using Emprestimos.Views;
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections;
 using System.ComponentModel;
@@ -18,9 +22,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Emprestimos.Storage;
-using Emprestimos.Views;
-using MySql.Data.MySqlClient;
 
 namespace Emprestimos
 {
@@ -258,7 +259,7 @@ namespace Emprestimos
             {
                 itemBoxLoad(itemBox);
                 Application.DoEvents();
-                if (realoadItems == false && pauseItemsEvent.WaitOne(30000))
+                if (!realoadItems && pauseItemsEvent.WaitOne(30000))
                 {
                     pauseItemsEvent.Reset();
                 }
@@ -277,7 +278,7 @@ namespace Emprestimos
             {
                 emprestimoBoxLoad(emprestimoBox);
                 Application.DoEvents();
-                if (realoadEmprestimos == false && pauseEmprestimosEvent.WaitOne(30000))
+                if (!realoadEmprestimos && pauseEmprestimosEvent.WaitOne(30000))
                 {
                     pauseEmprestimosEvent.Reset();
                 }
@@ -513,44 +514,10 @@ namespace Emprestimos
         }
 
         // Os métodos abaixo fazem parte do processo de autenticação do usuario.
-        [DllImport("ole32.dll")]
-        public static extern void CoTaskMemFree(IntPtr ptr);
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-        private struct CREDUI_INFO
-        {
-            public int cbSize;
-            public IntPtr hwndParent;
-            public string pszMessageText;
-            public string pszCaptionText;
-            public IntPtr hbmBanner;
-        }
-
-        [DllImport("credui.dll", CharSet = CharSet.Auto)]
-        private static extern bool CredUnPackAuthenticationBuffer(int dwFlags,
-                                                                   IntPtr pAuthBuffer,
-                                                                   uint cbAuthBuffer,
-                                                                   StringBuilder pszUserName,
-                                                                   ref int pcchMaxUserName,
-                                                                   StringBuilder pszDomainName,
-                                                                   ref int pcchMaxDomainame,
-                                                                   StringBuilder pszPassword,
-                                                                   ref int pcchMaxPassword);
-
-        [DllImport("credui.dll", CharSet = CharSet.Auto)]
-        private static extern int CredUIPromptForWindowsCredentials(ref CREDUI_INFO notUsedHere,
-                                                                     int authError,
-                                                                     ref uint authPackage,
-                                                                     IntPtr InAuthBuffer,
-                                                                     uint InAuthBufferSize,
-                                                                     out IntPtr refOutAuthBuffer,
-                                                                     out uint refOutAuthBufferSize,
-                                                                     ref bool fSave,
-                                                                     int flags);
 
         public static bool GetCredentialsVistaAndUp(string serverName, out string userName, out int returnCode)
         {
-            CREDUI_INFO credui = new CREDUI_INFO();
+            CredUI.CREDUI_INFO credui = new CredUI.CREDUI_INFO();
             credui.pszCaptionText = "Autenticação";
             credui.pszMessageText = "Por favor, entre com usuário e senha para " + serverName;
             credui.cbSize = Marshal.SizeOf(credui);
@@ -558,15 +525,17 @@ namespace Emprestimos
             IntPtr outCredBuffer = new IntPtr();
             uint outCredSize;
             bool save = false;
-            int result = CredUIPromptForWindowsCredentials(ref credui,
-                                                           0,
-                                                           ref authPackage,
-                                                           IntPtr.Zero,
-                                                           0,
-                                                           out outCredBuffer,
-                                                           out outCredSize,
-                                                           ref save,
-                                                           1 /* Generic */);
+            int result = CredUI.CredUIPromptForWindowsCredentials(
+                ref credui,
+                0,
+                ref authPackage,
+                IntPtr.Zero,
+                0,
+                out outCredBuffer,
+                out outCredSize,
+                ref save,
+                1 /* Generic */
+                );
             /*
 			 * CredUIPromptForWindowsCredentials RETURNS
 			 * 0	=	OK
@@ -586,7 +555,7 @@ namespace Emprestimos
             int maxPassword = 100;
             //if (result == 0)
             {
-                if (CredUnPackAuthenticationBuffer(0, outCredBuffer, outCredSize, usernameBuf, ref maxUserName,
+                if (CredUI.CredUnPackAuthenticationBuffer(0, outCredBuffer, outCredSize, usernameBuf, ref maxUserName,
                                                    domainBuf, ref maxDomain, passwordBuf, ref maxPassword))
                 {
                     //TODO: ms documentation says we should call this but i can't get it to work
@@ -603,7 +572,7 @@ namespace Emprestimos
                     }
 
                     // Clear the memory allocated by CredUIPromptForWindowsCredentials 
-                    CoTaskMemFree(outCredBuffer);
+                    CredUI.CoTaskMemFree(outCredBuffer);
                     /*networkCredential = new NetworkCredential()
 					{
 						UserName = usernameBuf.ToString(),
