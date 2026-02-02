@@ -31,11 +31,11 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmMain));
             btnFormTiposItem = new System.Windows.Forms.Button();
             btnFormItens = new System.Windows.Forms.Button();
-            itemBox = new System.Windows.Forms.ListBox();
+            itensLivresBox = new System.Windows.Forms.ListBox();
             loggedLabel = new System.Windows.Forms.Label();
             btnAddFree = new System.Windows.Forms.Button();
             btnDelFree = new System.Windows.Forms.Button();
-            emprestimoBox = new System.Windows.Forms.ListBox();
+            itensEmprestadosBox = new System.Windows.Forms.ListBox();
             freeLabel = new System.Windows.Forms.Label();
             btnFormHistory = new System.Windows.Forms.Button();
             txtBarcode = new System.Windows.Forms.TextBox();
@@ -79,18 +79,18 @@
             // 
             // itemBox
             // 
-            itemBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
-            itemBox.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-            itemBox.FormattingEnabled = true;
-            itemBox.ItemHeight = 19;
-            itemBox.Location = new System.Drawing.Point(14, 31);
-            itemBox.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            itemBox.MinimumSize = new System.Drawing.Size(333, 730);
-            itemBox.Name = "itemBox";
-            itemBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiExtended;
-            itemBox.Size = new System.Drawing.Size(376, 726);
-            itemBox.TabIndex = 1;
-            itemBox.SelectedIndexChanged += itemBox_SelectedIndexChanged;
+            itensLivresBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            itensLivresBox.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+            itensLivresBox.FormattingEnabled = true;
+            itensLivresBox.ItemHeight = 19;
+            itensLivresBox.Location = new System.Drawing.Point(14, 31);
+            itensLivresBox.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            itensLivresBox.MinimumSize = new System.Drawing.Size(333, 730);
+            itensLivresBox.Name = "itemBox";
+            itensLivresBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiExtended;
+            itensLivresBox.Size = new System.Drawing.Size(376, 726);
+            itensLivresBox.TabIndex = 1;
+            itensLivresBox.SelectedIndexChanged += itemBox_SelectedIndexChanged;
             // 
             // loggedLabel
             // 
@@ -135,18 +135,18 @@
             // 
             // emprestimoBox
             // 
-            emprestimoBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
-            emprestimoBox.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-            emprestimoBox.FormattingEnabled = true;
-            emprestimoBox.ItemHeight = 19;
-            emprestimoBox.Location = new System.Drawing.Point(653, 31);
-            emprestimoBox.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            emprestimoBox.MinimumSize = new System.Drawing.Size(332, 651);
-            emprestimoBox.Name = "emprestimoBox";
-            emprestimoBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiExtended;
-            emprestimoBox.Size = new System.Drawing.Size(499, 650);
-            emprestimoBox.TabIndex = 3;
-            emprestimoBox.SelectedIndexChanged += emprestimoBox_SelectedIndexChanged;
+            itensEmprestadosBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            itensEmprestadosBox.Font = new System.Drawing.Font("Consolas", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+            itensEmprestadosBox.FormattingEnabled = true;
+            itensEmprestadosBox.ItemHeight = 19;
+            itensEmprestadosBox.Location = new System.Drawing.Point(653, 31);
+            itensEmprestadosBox.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            itensEmprestadosBox.MinimumSize = new System.Drawing.Size(332, 651);
+            itensEmprestadosBox.Name = "emprestimoBox";
+            itensEmprestadosBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiExtended;
+            itensEmprestadosBox.Size = new System.Drawing.Size(499, 650);
+            itensEmprestadosBox.TabIndex = 3;
+            itensEmprestadosBox.SelectedIndexChanged += emprestimoBox_SelectedIndexChanged;
             // 
             // freeLabel
             // 
@@ -289,11 +289,11 @@
             Controls.Add(txtMatricula);
             Controls.Add(txtBarcode);
             Controls.Add(btnFormHistory);
-            Controls.Add(itemBox);
+            Controls.Add(itensLivresBox);
             Controls.Add(loggedLabel);
             Controls.Add(btnAddFree);
             Controls.Add(btnDelFree);
-            Controls.Add(emprestimoBox);
+            Controls.Add(itensEmprestadosBox);
             Controls.Add(freeLabel);
             Controls.Add(btnFormItens);
             Controls.Add(btnFormTiposItem);
@@ -315,11 +315,11 @@
 
         private System.Windows.Forms.Button btnFormTiposItem;
 		private System.Windows.Forms.Button btnFormItens;
-		private System.Windows.Forms.ListBox itemBox;
+		private System.Windows.Forms.ListBox itensLivresBox;
 		private System.Windows.Forms.Label loggedLabel;
 		private System.Windows.Forms.Button btnAddFree;
 		private System.Windows.Forms.Button btnDelFree;
-		private System.Windows.Forms.ListBox emprestimoBox;
+		private System.Windows.Forms.ListBox itensEmprestadosBox;
 		private System.Windows.Forms.Label freeLabel;
 		private System.Windows.Forms.Button btnFormHistory;
 		private System.Windows.Forms.TextBox txtBarcode;

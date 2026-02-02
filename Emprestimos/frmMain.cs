@@ -31,23 +31,21 @@ namespace Emprestimos
     {
         public static frmMain Instance;
 
+        // 30000 ms - 30s
+        private const int FetchDataIntervalMilliseconds = 30000;
+
         // Items selected from listboxes
         private string[] selectedItems;
         private string[] selectedEmprestimos;
 
         // MRE - Workers
         private readonly ManualResetEvent dataFetchEvent = new ManualResetEvent(true);
-        BackgroundWorker workerDataFetch = new BackgroundWorker();
+        private readonly BackgroundWorker workerDataFetch = new BackgroundWorker();
         private bool fetchData = false;
 
         // Callbacks
-        public delegate void ItemBoxCallback(ListBox lb);
-        public delegate void EmprestimoBoxCallback(ListBox lb);
-
-        // MySQL connection attributes
-        public static MySqlConnection dbConn;
-        public static MySqlDataAdapter dbAdapter;
-        public static DataSet dbDataSet;
+        public delegate void BoxCallback_ItensLivres(ListBox lb);
+        public delegate void BoxCallback_ItensEmprestados(ListBox lb);
 
         public frmMain()
         {
@@ -65,6 +63,7 @@ namespace Emprestimos
             {
                 workerDataFetch.DoWork += new DoWorkEventHandler(WorkerDataFetch);
                 workerDataFetch.RunWorkerAsync();
+                dataFetchEvent.Reset();
             }
             catch (Exception ex)
             {
@@ -91,12 +90,12 @@ namespace Emprestimos
         }
 
         /* Load the users logged from arraylist to a listbox and make it reload */
-        public async void itemBoxLoad(ListBox lb)
+        public async void BoxLoad_ItensLivres(ListBox lb)
         {
-            ArrayList itemList = null;
+            ArrayList itensLivres = null;
             try
             {
-                itemList = await ItemsRepository.FindAll();
+                itensLivres = await ItemsRepository.FindAll();
             }
             catch (Exception ex)
             {
@@ -112,7 +111,7 @@ namespace Emprestimos
             Application.DoEvents();
             if (lb.InvokeRequired)
             {
-                ItemBoxCallback fbc = new(itemBoxLoad);
+                BoxCallback_ItensLivres fbc = new(BoxLoad_ItensLivres);
                 Invoke(fbc, lb);
             }
             else
@@ -120,7 +119,7 @@ namespace Emprestimos
                 lb.Items.Clear();
 
                 // Loads the userList to a listbox
-                foreach (string item in itemList)
+                foreach (string item in itensLivres)
                 {
                     lb.Items.Add(item);
                 }
@@ -139,12 +138,12 @@ namespace Emprestimos
         }
 
         /* Load the users logged from arraylist to a listbox and make it reload */
-        public async void emprestimoBoxLoad(ListBox lb)
+        public async void BoxLoad_ItensEmprestados(ListBox lb)
         {
-            ArrayList emprestimoList = null;
+            ArrayList itensEmprestados = null;
             try
             {
-                emprestimoList = await EmprestimosRepository.FindAll();
+                itensEmprestados = await EmprestimosRepository.FindAll();
             }
             catch (Exception ex)
             {
@@ -160,7 +159,7 @@ namespace Emprestimos
             Application.DoEvents();
             if (lb.InvokeRequired)
             {
-                EmprestimoBoxCallback fbc = new(emprestimoBoxLoad);
+                BoxCallback_ItensEmprestados fbc = new(BoxLoad_ItensEmprestados);
                 Invoke(fbc, lb);
             }
             else
@@ -168,7 +167,7 @@ namespace Emprestimos
                 lb.Items.Clear();
 
                 // Loads the userList to a listbox
-                foreach (string emprestimo in emprestimoList)
+                foreach (string emprestimo in itensEmprestados)
                 {
                     lb.Items.Add(emprestimo);
                 }
@@ -191,11 +190,11 @@ namespace Emprestimos
         {
             while (true)
             {
-                emprestimoBoxLoad(emprestimoBox);
-                itemBoxLoad(itemBox);
+                BoxLoad_ItensEmprestados(itensEmprestadosBox);
+                BoxLoad_ItensLivres(itensLivresBox);
                 Application.DoEvents();
 
-                if (!fetchData && dataFetchEvent.WaitOne(30000))
+                if (!fetchData && dataFetchEvent.WaitOne(FetchDataIntervalMilliseconds))
                 {
                     dataFetchEvent.Reset();
                 }
@@ -216,15 +215,15 @@ namespace Emprestimos
         /* Get the selected values od Items */
         private void itemBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedItems = new string[itemBox.SelectedItems.Count];
-            itemBox.SelectedItems.CopyTo(selectedItems, 0);
+            selectedItems = new string[itensLivresBox.SelectedItems.Count];
+            itensLivresBox.SelectedItems.CopyTo(selectedItems, 0);
         }
 
         /* Get the selected values of Emprestimos */
         private void emprestimoBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedEmprestimos = new string[emprestimoBox.SelectedItems.Count];
-            emprestimoBox.SelectedItems.CopyTo(selectedEmprestimos, 0);
+            selectedEmprestimos = new string[itensEmprestadosBox.SelectedItems.Count];
+            itensEmprestadosBox.SelectedItems.CopyTo(selectedEmprestimos, 0);
         }
 
         private void btnAddFree_Click(object sender, EventArgs e)
@@ -235,7 +234,7 @@ namespace Emprestimos
         public void AdicionarEmprestimo(string note = "")
         {
             // If there is some selected item
-            if (itemBox.SelectedItems.Count <= 0)
+            if (itensLivresBox.SelectedItems.Count <= 0)
             {
                 return;
             }
@@ -294,10 +293,10 @@ namespace Emprestimos
 
                     bool success = false;
 
-                    for (int i = 0; i < itemBox.SelectedItems.Count; i++)
+                    for (int i = 0; i < itensLivresBox.SelectedItems.Count; i++)
                     {
                         // Retrieves each of the selected items
-                        var il = ItemLivre.Parse(itemBox.SelectedItems[i].ToString());
+                        var il = ItemLivre.Parse(itensLivresBox.SelectedItems[i].ToString());
 
                         // Verifies if the item is availeble
                         bool estaEmprestado = EmprestimosRepository.IsBorrowed(conn, il.Id);
@@ -345,7 +344,7 @@ namespace Emprestimos
 
         private void btnEmprestarObs_Click(object sender, EventArgs e)
         {
-            if (itemBox.SelectedItems.Count > 0)
+            if (itensLivresBox.SelectedItems.Count > 0)
             {
                 Form frmObservacao = new frmObservacao();
                 frmObservacao.Show();
@@ -356,7 +355,7 @@ namespace Emprestimos
         private void btnDelFree_Click(object sender, EventArgs e)
         {
             // If there is some selected item
-            if (emprestimoBox.SelectedItems.Count <= 0)
+            if (itensEmprestadosBox.SelectedItems.Count <= 0)
             {
                 return;
             }
@@ -364,11 +363,11 @@ namespace Emprestimos
             Cursor.Current = Cursors.WaitCursor;
 
             // Create MySQL connection
-            using MySqlConnection tempConn = Database.NewConnection();
+            using MySqlConnection conn = Database.NewConnection();
             try
             {
                 // Open the connection
-                tempConn.Open();
+                conn.Open();
 
                 string username;
                 bool credential = false;
@@ -393,16 +392,16 @@ namespace Emprestimos
 
                     bool success = false;
 
-                    for (int i = 0; i < emprestimoBox.SelectedItems.Count; i++)
+                    for (int i = 0; i < itensEmprestadosBox.SelectedItems.Count; i++)
                     {
                         // Retrieves each of the selected items
-                        var ie = ItemEmprestado.Parse(emprestimoBox.SelectedItems[i].ToString());
+                        var ie = ItemEmprestado.Parse(itensEmprestadosBox.SelectedItems[i].ToString());
 
                         // Verifica se o usuario autenticado foi o que retirou o item
                         //if (userName.CompareTo(usuario) == 0)
                         //{
                         // Adds a new emprestimo
-                        success = EmprestimosRepository.Return(tempConn, username, ie);
+                        success = EmprestimosRepository.Return(conn, username, ie);
                         //}
                         //else
                         //{
@@ -412,7 +411,7 @@ namespace Emprestimos
 
                     if (success)
                     {
-                        MessageBox.Show("Item(s) devolvido(s) com sucesso.", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);   
+                        MessageBox.Show("Item(s) devolvido(s) com sucesso.", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
 
                     break;
@@ -476,14 +475,24 @@ namespace Emprestimos
             int maxPassword = 100;
             //if (result == 0)
             {
-                if (CredUnPackAuthenticationBuffer(0, outCredBuffer, outCredSize, usernameBuf, ref maxUserName,
-                                                   domainBuf, ref maxDomain, passwordBuf, ref maxPassword))
+                if (CredUnPackAuthenticationBuffer(
+                    0,
+                    outCredBuffer,
+                    outCredSize,
+                    usernameBuf,
+                    ref maxUserName,
+                    domainBuf,
+                    ref maxDomain,
+                    passwordBuf,
+                    ref maxPassword
+                    )
+                    )
                 {
                     //TODO: ms documentation says we should call this but i can't get it to work
                     //SecureZeroMem(outCredBuffer, outCredSize);
 
                     // Verifies the credentials
-                    using (PrincipalContext domainContext = new PrincipalContext(ContextType.Domain, domain))
+                    using (PrincipalContext domainContext = new(ContextType.Domain, domain))
                     {
                         valid = domainContext.ValidateCredentials(
                             usernameBuf.ToString(),
@@ -546,7 +555,7 @@ namespace Emprestimos
         /* Clear the selected items */
         private void txtBarcode_MouseClick(object sender, MouseEventArgs e)
         {
-            itemBox.SelectedItems.Clear();
+            itensLivresBox.SelectedItems.Clear();
         }
 
         /* Get the Temprestimos from the given Matricula */
@@ -555,18 +564,18 @@ namespace Emprestimos
             string matricula = txtMatricula.Text.Trim();
             if (matricula.Length > 0)
             {
-                emprestimoBox.ClearSelected();
-                for (int i = 0; i < emprestimoBox.Items.Count; i++)
+                itensEmprestadosBox.ClearSelected();
+                for (int i = 0; i < itensEmprestadosBox.Items.Count; i++)
                 {
-                    if (emprestimoBox.Items[i].ToString().Contains(matricula))
+                    if (itensEmprestadosBox.Items[i].ToString().Contains(matricula))
                     {
-                        emprestimoBox.SetSelected(i, true);
+                        itensEmprestadosBox.SetSelected(i, true);
                     }
                 }
             }
             else
             {
-                emprestimoBox.ClearSelected();
+                itensEmprestadosBox.ClearSelected();
             }
         }
 
