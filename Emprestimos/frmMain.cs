@@ -73,20 +73,17 @@ namespace Emprestimos
 
         private void btnFormTiposItem_Click(object sender, EventArgs e)
         {
-            Form formTiposItemInstance = new frmTiposItem();
-            formTiposItemInstance.Show();
+            AbrirJanelaTiposItem();
         }
 
         private void btnFormItens_Click(object sender, EventArgs e)
         {
-            Form formItensInstance = new frmItens();
-            formItensInstance.Show();
+            AbrirJanelaItem();
         }
 
         private void btnFormHistory_Click(object sender, EventArgs e)
         {
-            Form fornHistInstance = new frmHistory();
-            fornHistInstance.Show();
+            AbrirJanelaHistorico();
         }
 
         /* Load the users logged from arraylist to a listbox and make it reload */
@@ -662,8 +659,93 @@ namespace Emprestimos
 
         private void BtnAbout_Click(object sender, EventArgs e)
         {
-            AboutView aboutView = new AboutView();
+            AbrirJanelaSobre();
+        }
+
+        private void groupBox1_Enter(object sender, EventArgs e) { }
+
+        private void groupBox1_Enter_1(object sender, EventArgs e) { }
+        private void splitContainer1_Panel1_Paint(object sender, PaintEventArgs e) { }
+        private void panel1_Paint(object sender, PaintEventArgs e) { }
+        private void frmMain_Load(object sender, EventArgs e) { }
+
+        private void opçõesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void hIstóricoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void itensToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cadastroDeItensToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            AbrirJanelaItem();
+        }
+
+        private void AbrirJanelaHistorico()
+        {
+            Form fornHistInstance = new frmHistory();
+            fornHistInstance.Show();
+        }
+
+        private void AbrirJanelaTiposItem()
+        {
+            Form formTiposItemInstance = new frmTiposItem();
+            formTiposItemInstance.Show();
+        }
+
+        private void AbrirJanelaItem()
+        {
+            Form formItensInstance = new frmItens();
+            formItensInstance.Show();
+        }
+
+        private void AbrirJanelaSobre()
+        {
+            var aboutView = new AboutView();
             aboutView.Show();
+        }
+
+        private void FecharAplicacao()
+        {
+            this.Close();
+        }
+
+        private void tiposDeItemToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            AbrirJanelaTiposItem();
+        }
+
+        private void históricoToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            AbrirJanelaHistorico();
+        }
+
+        private void sobreToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            AbrirJanelaSobre();
+        }
+
+        private void sairToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FecharAplicacao();
+        }
+
+        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void menuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+
         }
     }
 
